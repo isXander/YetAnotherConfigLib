@@ -22,6 +22,8 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+//? if >=26.4
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -540,7 +542,7 @@ public class OptionListWidget extends YACLSelectionList<OptionListWidget.Entry> 
         public @NotNull List<? extends NarratableEntry> narratables() {
             return ImmutableList.of(new NarratableEntry() {
                 @Override
-                public @NotNull NarrationPriority narrationPriority() {
+                public @NotNull NarrationPriority narrationPriority(/*? if >=26.4 {*/NarrationTrigger trigger/*?}*/) {
                     return NarrationPriority.HOVERED;
                 }
 

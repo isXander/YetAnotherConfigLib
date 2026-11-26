@@ -1,6 +1,6 @@
-# YetAnotherConfigLib 3.9.10
+# YetAnotherConfigLib 3.9.11
 
-### 3.9.10 targets
+### 3.9.11 targets
 
 |      | Fabric | NeoForge | Forge |
 |------|--------|----------|-------|
@@ -11,4 +11,4 @@
 
 ### Changes
 
-- Port to 26.4-snapshot-7
+- Port to 26.4-pre1

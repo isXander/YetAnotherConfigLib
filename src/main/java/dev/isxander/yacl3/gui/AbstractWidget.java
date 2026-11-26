@@ -13,6 +13,9 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 
+//? if >=26.4
+import net.minecraft.client.gui.narration.NarrationTrigger;
+
 import java.awt.Color;
 
 public abstract class AbstractWidget implements GuiEventListener, Renderable, NarratableEntry {
@@ -45,7 +48,7 @@ public abstract class AbstractWidget implements GuiEventListener, Renderable, Na
     }
 
     @Override
-    public NarrationPriority narrationPriority() {
+    public NarrationPriority narrationPriority(/*? if >=26.4 {*/NarrationTrigger trigger/*?}*/) {
         return NarrationPriority.NONE;
     }
 
@@ -115,6 +118,6 @@ public abstract class AbstractWidget implements GuiEventListener, Renderable, Na
     }
 
     public void playDownSound() {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F/*? if >=26.4 {*/, 0.25F/*?}*/));
     }
 }

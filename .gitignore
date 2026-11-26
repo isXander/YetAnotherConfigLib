@@ -5,3 +5,5 @@ build
 !.gitkeep
 /.architectury-transformer
 /.kotlin/
+node_modules/
+dist/

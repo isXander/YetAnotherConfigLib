@@ -27,6 +27,8 @@ stonecutter {
         mc("26.2", loaders = listOf("fabric", "neoforge"))
         mc("26.3", loaders = listOf("fabric", "neoforge"))
         mc("26.4", loaders = listOf("fabric"))
+
+        vcsVersion = "26.4-fabric"
     }
 }
 rootProject.name = "YetAnotherConfigLib"

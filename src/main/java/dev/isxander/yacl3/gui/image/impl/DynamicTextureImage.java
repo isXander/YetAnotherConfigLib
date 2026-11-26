@@ -14,6 +14,7 @@ import java.io.FileInputStream;
 import java.nio.file.Path;
 
 //? if >=26.4 {
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.client.renderer.texture.TextureResources;
 //?} else {
 /*import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -43,7 +44,11 @@ public class DynamicTextureImage implements ImageRenderer {
         *///?}
         this.textureFiltering = textureFiltering;
         this.uniqueLocation = location;
-        textureManager.register(this.uniqueLocation, this.texture);
+        //? if >=26.4 {
+        textureManager.registerProvider(this.uniqueLocation, new ExternalTextureProvider(this.texture));
+        //?} else {
+        /*textureManager.register(this.uniqueLocation, this.texture);
+        *///?}
         this.width = image.getWidth();
         this.height = image.getHeight();
     }
@@ -77,8 +82,12 @@ public class DynamicTextureImage implements ImageRenderer {
     public void close() {
         image.close();
         image = null;
-        texture = null;
         textureManager.release(uniqueLocation);
+        //? if >=26.4 {
+        // external providers don't own their texture, so the manager won't close it
+        texture.close();
+        //?}
+        texture = null;
     }
 
     public static ImageRendererFactory fromPath(Path imagePath, Identifier location, boolean textureFiltering) {
