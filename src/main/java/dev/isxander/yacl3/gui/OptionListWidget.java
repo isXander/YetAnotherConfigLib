@@ -312,7 +312,7 @@ public class OptionListWidget extends YACLSelectionList<OptionListWidget.Entry> 
 
         public final AbstractWidget widget;
 
-        private final TooltipButtonWidget resetButton;
+        private final ResetButtonWidget resetButton;
 
         private final String categoryName;
         private final String groupName;
@@ -327,7 +327,7 @@ public class OptionListWidget extends YACLSelectionList<OptionListWidget.Entry> 
             this.groupName = group.name().getString().toLowerCase();
             if (option.canResetToDefault() && this.widget.canReset()) {
                 this.widget.setDimension(this.widget.getDimension().expanded(-20, 0));
-                this.resetButton = new TooltipButtonWidget(yaclScreen, widget.getDimension().xLimit(), -50, 20, 20, Component.literal("\u27F2"), null, button -> {
+                this.resetButton = new ResetButtonWidget(widget.getDimension().xLimit(), -50, 20, 20, option::name, button -> {
                     option.requestSetDefault();
                 });
                 option.addListener((opt, val) -> this.resetButton.active = !opt.isPendingValueDefault() && opt.available());
@@ -562,14 +562,14 @@ public class OptionListWidget extends YACLSelectionList<OptionListWidget.Entry> 
 
     public class ListGroupSeparatorEntry extends GroupSeparatorEntry {
         private final ListOption<?> listOption;
-        private final TooltipButtonWidget resetListButton;
+        private final ResetButtonWidget resetListButton;
         private final TooltipButtonWidget addListButton;
 
         private ListGroupSeparatorEntry(ListOption<?> group, Screen screen) {
             super(group, screen);
             this.listOption = group;
 
-            this.resetListButton = new TooltipButtonWidget(screen, getRowRight() - 20, -50, 20, 20, Component.literal("\u27F2"), null, button -> {
+            this.resetListButton = new ResetButtonWidget(getRowRight() - 20, -50, 20, 20, group::name, button -> {
                 group.requestSetDefault();
             });
             group.addListener((opt, val) -> this.resetListButton.active = !opt.isPendingValueDefault() && opt.available());
