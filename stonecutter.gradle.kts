@@ -5,7 +5,7 @@ plugins {
 
     val modstitchVersion = "0.8.4"
     id("dev.isxander.modstitch.base") version modstitchVersion apply false
-    id("net.fabricmc.fabric-loom") version "1.18-SNAPSHOT" apply false
+    id("net.fabricmc.fabric-loom") version "1.19-SNAPSHOT" apply false
     id("net.neoforged.moddev") version "2.0.147" apply false
 
     id("me.modmuss50.mod-publish-plugin") version "0.8.4" apply false
