@@ -18,6 +18,8 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
+//? if >=26.4
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
@@ -69,7 +71,11 @@ public record LabelController(Option<Component> option) implements Controller<Co
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        public void extractRenderState(GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float a*//*?}*/) {
+            //? if >=26.4 {
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
+            //?}
             updateText();
 
             int y = getDimension().y();
@@ -179,7 +185,7 @@ public record LabelController(Option<Component> option) implements Controller<Co
         }
 
         @Override
-        public NarrationPriority narrationPriority() {
+        public NarrationPriority narrationPriority(/*? if >=26.4 {*/NarrationTrigger trigger/*?}*/) {
             return NarrationPriority.FOCUSED;
         }
     }

@@ -9,10 +9,10 @@ import dev.isxander.yacl3.gui.AbstractWidget;
 import dev.isxander.yacl3.gui.YACLScreen;
 import dev.isxander.yacl3.gui.controllers.string.IStringController;
 import dev.isxander.yacl3.gui.controllers.string.StringControllerElement;
+import dev.isxander.yacl3.gui.utils.GuiUtils;
 import dev.isxander.yacl3.platform.YACLConfig;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.util.ARGB;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -114,14 +114,18 @@ public record ColorController(Option<Color> option, boolean allowAlpha) implemen
         }
 
         @Override
-        protected void extractValueText(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractValueText(GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float a*//*?}*/) {
+            //? if >=26.4 {
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
+            //?}
             hovered = isMouseOver(mouseX, mouseY);
 
             if (isHovered()) {
                 colorPreviewDim.move(-inputFieldBounds.width() - 8, -2);
                 colorPreviewDim.expand(4, 4);
                 previewOutlineFadeTicks++;
-                super.extractValueText(graphics, mouseX, mouseY, a);
+                super.extractValueText(graphics/*? if <26.4 {*//*, mouseX, mouseY, a*//*?}*/);
             }
 
             int previewColor = colorController.option().pendingValue().getRGB();
@@ -130,7 +134,7 @@ public record ColorController(Option<Color> option, boolean allowAlpha) implemen
                 int y = colorPreviewDim.y();
                 int width = colorPreviewDim.width();
                 graphics.blitSprite(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiUtils.guiTexturedPipeline(),
                         ColorPickerWidget.TRANSPARENT_SPRITE,
                         x, y,
                         width, colorPreviewDim.height()

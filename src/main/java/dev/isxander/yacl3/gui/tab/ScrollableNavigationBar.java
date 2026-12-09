@@ -13,12 +13,17 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.tabs.MenuTabBar;
 import net.minecraft.client.gui.components.tabs.Tab;
 import net.minecraft.client.gui.components.tabs.TabManager;
-//? if <26.2
-//import net.minecraft.client.gui.components.tabs.TabNavigationBar;
+//? if <26.2 || >=26.4
+import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.layouts.Layout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
+
+//? if >=26.4 {
+import java.util.Map;
+import net.minecraft.network.chat.CommonComponents;
+//?}
 
 public class ScrollableNavigationBar
         extends /*? if >=26.2 {*/MenuTabBar/*?} else {*//*TabNavigationBar*//*?}*/ {
@@ -31,14 +36,20 @@ public class ScrollableNavigationBar
 
     private final TabNavigationBarAccessor accessor;
 
-    public ScrollableNavigationBar(int width, TabManager tabManager, Iterable<? extends Tab> tabs) {
-        //? if >=26.2 {
-        var tabsList = ImmutableList.<Tab>copyOf(tabs);
+    public ScrollableNavigationBar(int width, TabManager tabManager, Iterable<? extends TabExt> tabs) {
+        //? if >=26.4 {
+        var groups = new TabGroupsBuilder(tabManager, width);
+        for (TabExt tab : tabs) {
+            groups.addTab(new MenuTabButton(tabManager, tab, 0, 24, tab.getTabTitle()), tab);
+        }
+        super(0, 0, width, 24, tabManager, groups.groups(), CommonComponents.EMPTY);
+        //?} elif >=26.2 {
+        /*var tabsList = ImmutableList.<Tab>copyOf(tabs);
         var tabButtonsList = ImmutableList.copyOf(tabsList.stream()
                 .<TabButton>map(tab -> new MenuTabButton(tabManager, tab, 0, 24))
                 .toList());
         super(0, 0, width, 24, tabManager, tabButtonsList, tabsList);
-        //?} else {
+        *///?} else {
         /*super(width, tabManager, ImmutableList.copyOf(tabs));
         *///?}
         this.accessor = (TabNavigationBarAccessor) this;
@@ -90,7 +101,7 @@ public class ScrollableNavigationBar
 
     @Override
     //? if >=26.2 {
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float a*//*?}*/) {
     //?} else {
     /*public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
     *///?}
@@ -98,7 +109,7 @@ public class ScrollableNavigationBar
         // render option list BELOW the navbar without need to scissor
 
         //? if >=26.2 {
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+        super.extractWidgetRenderState(graphics/*? if <26.4 {*//*, mouseX, mouseY, a*//*?}*/);
         //?} else {
         /*super.extractRenderState(graphics, mouseX, mouseY, a);
         *///?}
@@ -152,7 +163,7 @@ public class ScrollableNavigationBar
         Layout layout = /*? if >=26.2 {*/ this.layout; /*?} else {*/ /*accessor.yacl$getLayout(); *//*?}*/
 
         layout.setX(layout.getX() + this.scrollOffset);
-        this.scrollOffset = Mth.clamp(scrollOffset, 0, maxScrollOffset);
+        this.scrollOffset = Math.clamp(scrollOffset, 0, maxScrollOffset);
         layout.setX(layout.getX() - this.scrollOffset);
     }
 
@@ -180,7 +191,7 @@ public class ScrollableNavigationBar
 
     public void updateTabNames() {
         for (TabButton tabButton : accessor.yacl$getTabButtons()) {
-            tabButton.setMessage(tabButton.tab().getTabTitle());
+            tabButton.setMessage(((TabExt) tabButton.tab()).getTabTitle());
         }
     }
 
@@ -191,4 +202,17 @@ public class ScrollableNavigationBar
     public TabManager getTabManager() {
         return accessor.yacl$getTabManager();
     }
+
+    //? if >=26.4 {
+    /// 26.4 builds the bar from aligned tab groups that only the builder can create.
+    private static class TabGroupsBuilder extends TabNavigationBar.Builder {
+        private TabGroupsBuilder(TabManager tabManager, int width) {
+            super(tabManager, 0, 0, width, 24, LinearLayout.Orientation.HORIZONTAL);
+        }
+
+        private Map<TabNavigationBar.Align, TabNavigationBar.TabGroup> groups() {
+            return this.groups;
+        }
+    }
+    //?}
 }

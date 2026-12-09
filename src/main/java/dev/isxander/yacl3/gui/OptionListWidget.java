@@ -22,6 +22,8 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+//? if >=26.4
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -310,7 +312,7 @@ public class OptionListWidget extends YACLSelectionList<OptionListWidget.Entry> 
 
         public final AbstractWidget widget;
 
-        private final TooltipButtonWidget resetButton;
+        private final ResetButtonWidget resetButton;
 
         private final String categoryName;
         private final String groupName;
@@ -325,7 +327,7 @@ public class OptionListWidget extends YACLSelectionList<OptionListWidget.Entry> 
             this.groupName = group.name().getString().toLowerCase();
             if (option.canResetToDefault() && this.widget.canReset()) {
                 this.widget.setDimension(this.widget.getDimension().expanded(-20, 0));
-                this.resetButton = new TooltipButtonWidget(yaclScreen, widget.getDimension().xLimit(), -50, 20, 20, Component.literal("\u27F2"), null, button -> {
+                this.resetButton = new ResetButtonWidget(widget.getDimension().xLimit(), -50, 20, 20, option::name, button -> {
                     option.requestSetDefault();
                 });
                 option.addListener((opt, val) -> this.resetButton.active = !opt.isPendingValueDefault() && opt.available());
@@ -337,7 +339,14 @@ public class OptionListWidget extends YACLSelectionList<OptionListWidget.Entry> 
         }
 
         @Override
-        public void extractContent(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+        public void extractContent(
+                @NonNull GuiGraphicsExtractor graphics,
+                //? if >=26.4 {
+                boolean hovered
+                //?} else {
+                /*int mouseX, int mouseY, boolean hovered, float a
+                *///?}
+        ) {
             if (!this.isViewable()) {
                 return;
             }
@@ -346,14 +355,14 @@ public class OptionListWidget extends YACLSelectionList<OptionListWidget.Entry> 
 
             widget.setDimension(widget.getDimension().withY(this.getY()));
 
-            widget.extractRenderState(graphics, mouseX, mouseY, a);
+            widget.extractRenderState(graphics/*? if <26.4 {*//*, mouseX, mouseY, a*//*?}*/);
 
             if (resetButton != null) {
                 resetButton.setY(this.getY());
-                resetButton.extractRenderState(graphics, mouseX, mouseY, a);
+                resetButton.extractRenderState(graphics/*? if <26.4 {*//*, mouseX, mouseY, a*//*?}*/);
             }
 
-            if (isMouseOver(mouseX, mouseY)) {
+            if (hovered) {
                 setHoverDescription(DescriptionWithName.of(option.name(), option.description()));
             }
         }
@@ -451,7 +460,14 @@ public class OptionListWidget extends YACLSelectionList<OptionListWidget.Entry> 
         }
 
         @Override
-        public void extractContent(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+        public void extractContent(
+                @NonNull GuiGraphicsExtractor graphics,
+                //? if >=26.4 {
+                boolean hovered
+                //?} else {
+                /*int mouseX, int mouseY, boolean hovered, float a
+                *///?}
+        ) {
             if (!this.isViewable()) {
                 return;
             }
@@ -462,11 +478,15 @@ public class OptionListWidget extends YACLSelectionList<OptionListWidget.Entry> 
 
             expandMinimizeButton.setY(buttonY);
             expandMinimizeButton.setX(this.getX());
-            expandMinimizeButton.extractRenderState(graphics, mouseX, mouseY, a);
+            expandMinimizeButton.extractRenderState(
+                    graphics
+                    //? if <26.4
+                    //,mouseX, mouseY, a
+            );
 
             wrappedName.visitLines(TextAlignment.CENTER, this.getX() + this.getWidth() / 2, this.getY() + getYPadding(), font.lineHeight, graphics.textRenderer());
 
-            if (isMouseOver(mouseX, mouseY)) {
+            if (hovered) {
                 setHoverDescription(DescriptionWithName.of(group.name(), group.description()));
             }
         }
@@ -522,7 +542,7 @@ public class OptionListWidget extends YACLSelectionList<OptionListWidget.Entry> 
         public @NotNull List<? extends NarratableEntry> narratables() {
             return ImmutableList.of(new NarratableEntry() {
                 @Override
-                public @NotNull NarrationPriority narrationPriority() {
+                public @NotNull NarrationPriority narrationPriority(/*? if >=26.4 {*/NarrationTrigger trigger/*?}*/) {
                     return NarrationPriority.HOVERED;
                 }
 
@@ -542,14 +562,14 @@ public class OptionListWidget extends YACLSelectionList<OptionListWidget.Entry> 
 
     public class ListGroupSeparatorEntry extends GroupSeparatorEntry {
         private final ListOption<?> listOption;
-        private final TooltipButtonWidget resetListButton;
+        private final ResetButtonWidget resetListButton;
         private final TooltipButtonWidget addListButton;
 
         private ListGroupSeparatorEntry(ListOption<?> group, Screen screen) {
             super(group, screen);
             this.listOption = group;
 
-            this.resetListButton = new TooltipButtonWidget(screen, getRowRight() - 20, -50, 20, 20, Component.literal("\u27F2"), null, button -> {
+            this.resetListButton = new ResetButtonWidget(getRowRight() - 20, -50, 20, 20, group::name, button -> {
                 group.requestSetDefault();
             });
             group.addListener((opt, val) -> this.resetListButton.active = !opt.isPendingValueDefault() && opt.available());
@@ -566,22 +586,33 @@ public class OptionListWidget extends YACLSelectionList<OptionListWidget.Entry> 
         }
 
         @Override
-        public void extractContent(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+        public void extractContent(
+                @NonNull GuiGraphicsExtractor graphics,
+                //? if >=26.4 {
+                boolean hovered
+                //?} else {
+                /*int mouseX, int mouseY, boolean hovered, float a
+                 *///?}
+        ) {
             if (!this.isViewable()) {
                 return;
             }
 
             updateExpandMinimizeText(); // update every render because option could become available/unavailable at any time
 
-            super.extractContent(graphics, mouseX, mouseY, hovered, a);
+            //? if >=26.4 {
+            super.extractContent(graphics, hovered);
+            //?} else {
+            /*super.extractContent(graphics, mouseX, mouseY, hovered, a);
+            *///?}
 
             int buttonY = expandMinimizeButton.getY();
 
             resetListButton.setY(buttonY);
             addListButton.setY(buttonY);
 
-            resetListButton.extractRenderState(graphics, mouseX, mouseY, a);
-            addListButton.extractRenderState(graphics, mouseX, mouseY, a);
+            resetListButton.extractRenderState(graphics /*? if <26.4 {*//*,mouseX, mouseY, a*//*?}*/);
+            addListButton.extractRenderState(graphics /*? if <26.4 {*//*,mouseX, mouseY, a*//*?}*/);
         }
 
         private void minimizeIfUnavailable() {
@@ -622,7 +653,14 @@ public class OptionListWidget extends YACLSelectionList<OptionListWidget.Entry> 
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+        public void extractContent(
+                @NonNull GuiGraphicsExtractor graphics,
+                //? if >=26.4 {
+                boolean hovered
+                //?} else {
+                /*int mouseX, int mouseY, boolean hovered, float a
+                 *///?}
+        ) {
             if (!this.isViewable()) {
                 return;
             }

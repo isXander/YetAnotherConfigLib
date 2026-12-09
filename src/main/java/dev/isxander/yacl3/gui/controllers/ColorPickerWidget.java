@@ -5,11 +5,11 @@ import dev.isxander.yacl3.api.utils.Dimension;
 import dev.isxander.yacl3.api.utils.MutableDimension;
 import dev.isxander.yacl3.gui.YACLScreen;
 import dev.isxander.yacl3.gui.render.ColorGradientRenderState;
+import dev.isxander.yacl3.gui.utils.GuiUtils;
 import dev.isxander.yacl3.platform.YACLPlatform;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -78,7 +78,11 @@ public class ColorPickerWidget extends ControllerPopupWidget<ColorController> {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float a*//*?}*/) {
+        //? if >=26.4 {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        //?}
         updateHSL();
 
         int thumbWidth = 4;
@@ -91,7 +95,7 @@ public class ColorPickerWidget extends ControllerPopupWidget<ColorController> {
         int y1 = colorPickerDim.y() - 5;
         int width1 = colorPickerDim.width() + 10;
         graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GuiUtils.guiTexturedPipeline(),
                 COLOR_PICKER_SPRITE,
                 x1, y1,
                 width1, colorPickerDim.height() + 10
@@ -106,7 +110,7 @@ public class ColorPickerWidget extends ControllerPopupWidget<ColorController> {
             int y = previewColorDim.y();
             int width = previewColorDim.width();
             graphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiUtils.guiTexturedPipeline(),
                     TRANSPARENT_SPRITE,
                     x, y,
                     width, previewColorDim.height()
@@ -150,7 +154,7 @@ public class ColorPickerWidget extends ControllerPopupWidget<ColorController> {
             int y = alphaGradientDim.y();
             int width = alphaGradientDim.width();
             graphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiUtils.guiTexturedPipeline(),
                     TRANSPARENT_SPRITE,
                     x, y,
                     width, sliderHeight
@@ -193,7 +197,7 @@ public class ColorPickerWidget extends ControllerPopupWidget<ColorController> {
         }
 
         if (hueSliderDown) {
-            hueThumbX = (int) Mth.clamp(mouseX, hueGradientDim.x(), hueGradientDim.xLimit());
+            hueThumbX = (int) Math.clamp(mouseX, hueGradientDim.x(), hueGradientDim.xLimit());
         }
 
         return hueSliderDown;
@@ -212,7 +216,7 @@ public class ColorPickerWidget extends ControllerPopupWidget<ColorController> {
         }
 
         if (satLightGradientDown) {
-            satLightThumbX = (int) Mth.clamp(mouseX, saturationLightDim.x(), saturationLightDim.xLimit());
+            satLightThumbX = (int) Math.clamp(mouseX, saturationLightDim.x(), saturationLightDim.xLimit());
         }
 
         return satLightGradientDown;
@@ -232,7 +236,7 @@ public class ColorPickerWidget extends ControllerPopupWidget<ColorController> {
         }
 
         if (alphaSliderDown) {
-            alphaThumbX = (int) Mth.clamp(mouseX, alphaGradientDim.x(), alphaGradientDim.xLimit());
+            alphaThumbX = (int) Math.clamp(mouseX, alphaGradientDim.x(), alphaGradientDim.xLimit());
         }
 
         return alphaSliderDown;
@@ -356,7 +360,7 @@ public class ColorPickerWidget extends ControllerPopupWidget<ColorController> {
         int max = hueGradientDim.xLimit();
         int value = (int) (min + hueGradientDim.width() * this.hue);
 
-        return Mth.clamp(value, min, max);
+        return Math.clamp(value, min, max);
     }
 
     protected int getSatLightThumbX() {
@@ -364,7 +368,7 @@ public class ColorPickerWidget extends ControllerPopupWidget<ColorController> {
         int max = saturationLightDim.xLimit();
         int value = (int) (min + (saturationLightDim.width() * this.saturation));
 
-        return Mth.clamp(value, min, max);
+        return Math.clamp(value, min, max);
     }
 
     protected int getSatLightThumbY() {
@@ -372,7 +376,7 @@ public class ColorPickerWidget extends ControllerPopupWidget<ColorController> {
         int max = saturationLightDim.yLimit();
         int value = (int) (min + (saturationLightDim.height() * (1.0f - this.light)));
 
-        return Mth.clamp(value, min, max);
+        return Math.clamp(value, min, max);
     }
 
     protected int getAlphaThumbX() {
@@ -380,7 +384,7 @@ public class ColorPickerWidget extends ControllerPopupWidget<ColorController> {
         int max = alphaGradientDim.xLimit();
         int value = max - (alphaGradientDim.width() * this.alpha / 255);
 
-        return Mth.clamp(value, min, max);
+        return Math.clamp(value, min, max);
     }
 
     public void setHueFromMouse(double mouseX) {
@@ -393,7 +397,7 @@ public class ColorPickerWidget extends ControllerPopupWidget<ColorController> {
         } else {
             float newHue = (float) (mouseX - hueGradientDim.x()) / hueGradientDim.width();
 
-            this.hue = Mth.clamp(newHue, 0f, 1f);
+            this.hue = Math.clamp(newHue, 0f, 1f);
         }
 
         setColorControllerFromHSL();
@@ -407,7 +411,7 @@ public class ColorPickerWidget extends ControllerPopupWidget<ColorController> {
         } else {
             float newSat = (float) (mouseX - saturationLightDim.x()) / saturationLightDim.width();
 
-            this.saturation = Mth.clamp(newSat, 0f, 1.0f);
+            this.saturation = Math.clamp(newSat, 0f, 1.0f);
         }
 
         if(mouseY < saturationLightDim.y()) {
@@ -417,7 +421,7 @@ public class ColorPickerWidget extends ControllerPopupWidget<ColorController> {
         } else {
             float newLight = (float) (mouseY - saturationLightDim.y()) / saturationLightDim.height();
 
-            this.light = Mth.clamp(1f - newLight, 0f, 1.0f);
+            this.light = Math.clamp(1f - newLight, 0f, 1.0f);
         }
 
         setColorControllerFromHSL();
@@ -432,7 +436,7 @@ public class ColorPickerWidget extends ControllerPopupWidget<ColorController> {
         } else {
             int newAlpha = (int) ((mouseX - alphaGradientDim.xLimit()) / alphaGradientDim.width() * -255);
 
-            this.alpha = Mth.clamp(newAlpha, 0, 255);
+            this.alpha = Math.clamp(newAlpha, 0, 255);
         }
 
         setColorControllerFromHSL();

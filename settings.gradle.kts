@@ -9,6 +9,7 @@ pluginManagement {
 }
 
 plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
     id("dev.kikugie.stonecutter") version "0.9.8"
 }
 
@@ -26,6 +27,9 @@ stonecutter {
         mc("26.1", loaders = listOf("fabric", "neoforge"))
         mc("26.2", loaders = listOf("fabric", "neoforge"))
         mc("26.3", loaders = listOf("fabric", "neoforge"))
+        mc("26.4", loaders = listOf("fabric", "neoforge"))
+
+        vcsVersion = "26.4-fabric"
     }
 }
 rootProject.name = "YetAnotherConfigLib"

@@ -52,7 +52,9 @@ public class OptionDescriptionWidget extends AbstractWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics/*? if <26.4 {*//*, int mouseX, int mouseY, float a*//*?}*/) {
+        //? if >=26.4
+        float a = graphics.partialTicks();
         if (description == null) return;
 
         currentScrollAmount = Mth.lerp(a * 0.5f, currentScrollAmount, targetScrollAmount);
@@ -100,7 +102,7 @@ public class OptionDescriptionWidget extends AbstractWidget {
 
         maxScrollAmount = Math.max(0, y + (int)currentScrollAmount - getY() - getHeight());
 
-        if (isHoveredOrFocused()) {
+        if (/*? if >=26.4 {*/(isHovered() || isFocused())/*?} else {*//*isHoveredOrFocused()*//*?}*/) {
             lastInteractionTime = currentTimeMS();
         }
 
@@ -127,7 +129,7 @@ public class OptionDescriptionWidget extends AbstractWidget {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
         if (isMouseOver(mouseX, mouseY)) {
-            targetScrollAmount = Mth.clamp(targetScrollAmount - (int) vertical * 10, 0, maxScrollAmount);
+            targetScrollAmount = Math.clamp(targetScrollAmount - (int) vertical * 10, 0, maxScrollAmount);
             lastInteractionTime = currentTimeMS();
             return true;
         }
@@ -142,9 +144,9 @@ public class OptionDescriptionWidget extends AbstractWidget {
         if (isFocused()) {
             switch (keyCode) {
                 case InputConstants.KEY_UP ->
-                        targetScrollAmount = Mth.clamp(targetScrollAmount - 10, 0, maxScrollAmount);
+                        targetScrollAmount = Math.clamp(targetScrollAmount - 10, 0, maxScrollAmount);
                 case InputConstants.KEY_DOWN ->
-                        targetScrollAmount = Mth.clamp(targetScrollAmount + 10, 0, maxScrollAmount);
+                        targetScrollAmount = Math.clamp(targetScrollAmount + 10, 0, maxScrollAmount);
                 default -> {
                     return false;
                 }
@@ -176,7 +178,7 @@ public class OptionDescriptionWidget extends AbstractWidget {
                 }
             }
 
-            targetScrollAmount = Mth.clamp(targetScrollAmount + pxPerTick, 0, maxScrollAmount);
+            targetScrollAmount = Math.clamp(targetScrollAmount + pxPerTick, 0, maxScrollAmount);
         }
     }
 
