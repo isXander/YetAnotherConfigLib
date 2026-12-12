@@ -24,7 +24,7 @@ public class EnumCyclerImpl extends SimpleOptionFactory<EnumCycler, Enum<?>> {
         } else {
             Enum<?>[] constants = field.access().typeClass().getEnumConstants();
             values = IntStream.range(0, constants.length)
-                    .filter(ordinal -> annotation.allowedOrdinals().length == 0 || Arrays.stream(annotation.allowedOrdinals()).noneMatch(allowed -> allowed == ordinal))
+                    .filter(ordinal -> annotation.allowedOrdinals().length == 0 || Arrays.stream(annotation.allowedOrdinals()).anyMatch(allowed -> allowed == ordinal))
                     .mapToObj(ordinal -> constants[ordinal])
                     .toList();
         }
