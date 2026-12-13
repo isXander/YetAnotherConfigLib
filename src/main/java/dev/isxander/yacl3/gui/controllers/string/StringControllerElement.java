@@ -89,7 +89,8 @@ public class StringControllerElement extends ControllerWidget<IStringController<
                     caretX = inputFieldBounds.x() + inputFieldBounds.width() / 2;
 
                 if (selectionLength != 0) {
-                    int selectionX = textX + textRenderer.width(text.substring(0, caretPos + selectionLength));
+                    int selectionEnd = Math.max(0, Math.min(text.length(), caretPos + selectionLength));
+                    int selectionX = textX + textRenderer.width(text.substring(0, selectionEnd));
                     graphics.fill(caretX, inputFieldBounds.y() - 2, selectionX, inputFieldBounds.yLimit() - 1, 0x803030FF);
                 }
 
