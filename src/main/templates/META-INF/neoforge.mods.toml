@@ -12,6 +12,7 @@ description = '''
 ${mod_description}
 '''
 logoFile = "yacl-128x.png"
+iconFile = "yacl-128x.png"
 
 [["dependencies.${mod_id}"]]
 modId = "neoforge"
