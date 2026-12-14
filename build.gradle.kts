@@ -45,6 +45,11 @@ val testmod by sourceSets.registering {
     runtimeClasspath += sourceSets.main.get().runtimeClasspath
 }
 
+sourceSets.test {
+    compileClasspath += sourceSets.main.get().compileClasspath
+    runtimeClasspath += sourceSets.main.get().runtimeClasspath
+}
+
 modstitch {
     minecraftVersion = mcVersion
 
@@ -172,6 +177,8 @@ configurations.all {
 }
 
 dependencies {
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     fun Dependency?.jij() = this?.also(::modstitchJiJ)
 
     prop("deps.mixinExtras") {
@@ -241,6 +248,12 @@ dependencies {
     }
 
     "testmodImplementation"(sourceSets.main.get().output)
+}
+
+tasks.test {
+    useJUnitPlatform()
+    systemProperty("yacl.test.loader", loader)
+    workingDir = layout.buildDirectory.get().asFile.also { it.mkdirs() }
 }
 
 val releaseModVersion by tasks.registering {

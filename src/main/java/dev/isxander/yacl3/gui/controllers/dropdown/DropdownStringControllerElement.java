@@ -15,11 +15,12 @@ public class DropdownStringControllerElement extends AbstractDropdownControllerE
 
 	@Override
 	public List<String> computeMatchingValues() {
+		String inputLowerCase = inputField.toLowerCase();
 		return controller.getAllowedValues(inputField).stream()
 				.filter(this::matchingValue)
 				.sorted((s1, s2) -> {
-					if (s1.startsWith(inputField) && !s2.startsWith(inputField)) return -1;
-					if (!s1.startsWith(inputField) && s2.startsWith(inputField)) return 1;
+					if (s1.toLowerCase().startsWith(inputLowerCase) && !s2.toLowerCase().startsWith(inputLowerCase)) return -1;
+					if (!s1.toLowerCase().startsWith(inputLowerCase) && s2.toLowerCase().startsWith(inputLowerCase)) return 1;
 					return s1.compareTo(s2);
 				})
 				.toList();

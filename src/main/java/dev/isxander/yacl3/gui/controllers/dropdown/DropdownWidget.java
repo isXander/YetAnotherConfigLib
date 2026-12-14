@@ -38,7 +38,7 @@ public class DropdownWidget<T> extends ControllerPopupWidget<AbstractDropdownCon
 		super.setDimension(dim);
 
 		// Set up the dropdown above the controller ...
-		int dropdownHeight = dim.height() * numberOfVisibleItems();
+		int dropdownHeight = numberOfVisibleItems() == 0 ? 0 : dim.height() * numberOfVisibleItems() + 2;
 		int dropdownY = dim.y() - dropdownHeight - DROPDOWN_PADDING;
 
 		// ... unless it doesn't fit, then place it below
@@ -94,6 +94,11 @@ public class DropdownWidget<T> extends ControllerPopupWidget<AbstractDropdownCon
     @Override
     public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean doubleClick) {
         if (isMouseOver(event.x(), event.y())) {
+            int visibleIndex = (int) Math.floor((event.y() - dropdownDim.y() - 2) / entryHeight());
+            int index = firstVisibleIndex + visibleIndex;
+            if (visibleIndex >= 0 && index < lastVisibleIndex()) {
+                dropdownElement.selectMatchingValue(index);
+            }
             // Closes and cleans up the dropdown
             dropdownElement.unfocus();
             return true;
@@ -121,14 +126,14 @@ public class DropdownWidget<T> extends ControllerPopupWidget<AbstractDropdownCon
     @Override
     public void mouseMoved(double mouseX, double mouseY) {
         if (isMouseOver(mouseX, mouseY)) {
-            int index = (int) ((mouseY - dropdownDim.y()) / entryHeight());
-            selectVisibleItem(index);
+            int index = (int) Math.floor((mouseY - dropdownDim.y() - 2) / entryHeight());
+            if (index >= 0 && index < numberOfVisibleItems()) selectVisibleItem(index);
         }
     }
 
     @Override
 	public boolean isMouseOver(double mouseX, double mouseY) {
-		return dropdownDim.isPointInside((int) mouseX, (int) mouseY);
+		return dropdownLength() > 0 && dropdownDim.isPointInside((int) mouseX, (int) mouseY);
 	}
 
     @Override
@@ -155,6 +160,11 @@ public class DropdownWidget<T> extends ControllerPopupWidget<AbstractDropdownCon
 	public void resetSelectedIndex() {
 		selectedIndex = 0;
 	}
+	public void resetForMatchingValues() {
+		firstVisibleIndex = 0;
+		selectedIndex = 0;
+		setDimension(dropdownElement.getDimension());
+	}
 	/**
 	 * @return the offset of the selected element relative to the first visible entry
 	 */
@@ -163,10 +173,12 @@ public class DropdownWidget<T> extends ControllerPopupWidget<AbstractDropdownCon
 	}
 
 	public void selectVisibleItem(int visibleIndex) {
-		selectedIndex = Math.min(firstVisibleIndex + visibleIndex, dropdownLength() - 1);
+		if (dropdownLength() == 0) return;
+		selectedIndex = Math.clamp(firstVisibleIndex + visibleIndex, 0, dropdownLength() - 1);
 	}
 
 	public void selectNextEntry() {
+		if (dropdownLength() == 0) return;
 		if (selectedIndex == dropdownLength() - 1) {
 			selectedIndex = 0;
 		} else {
@@ -178,6 +190,7 @@ public class DropdownWidget<T> extends ControllerPopupWidget<AbstractDropdownCon
 	}
 
 	public void selectPreviousEntry() {
+		if (dropdownLength() == 0) return;
 		if (selectedIndex == 0) {
 			selectedIndex = dropdownLength() - 1;
 		} else {
@@ -217,7 +230,7 @@ public class DropdownWidget<T> extends ControllerPopupWidget<AbstractDropdownCon
 
 	@Override
 	public void close() {
-		dropdownElement.removeDropdownWidget();
+		if (dropdownElement.isDropdownVisible()) dropdownElement.unfocus();
 	}
 
 	@Override

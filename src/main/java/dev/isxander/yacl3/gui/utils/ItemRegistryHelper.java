@@ -79,8 +79,13 @@ public final class ItemRegistryHelper {
                     return true;
                 }
                 Item item = getFromRegistry(BuiltInRegistries.ITEM, identifier);
-                return item.getName(item.getDefaultInstance())
-                        .getString().toLowerCase().contains(value.toLowerCase());
+                try {
+                    return item.getName(item.getDefaultInstance())
+                            .getString().toLowerCase().contains(value.toLowerCase());
+                } catch (NullPointerException ignored) {
+                    // Item components may not be bound until a world is loaded.
+                    return false;
+                }
             };
 
         } else {

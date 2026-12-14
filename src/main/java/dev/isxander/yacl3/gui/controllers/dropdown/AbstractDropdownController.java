@@ -59,7 +59,7 @@ public abstract class AbstractDropdownController<T> implements IStringController
 	}
 
 	public boolean isValueValid(String value) {
-		if (value.isBlank()) return allowEmptyValue;
+		if (value.isBlank()) return value.isEmpty() && allowEmptyValue;
 		return allowAnyValue || getAllowedValues().contains(value);
 	}
 

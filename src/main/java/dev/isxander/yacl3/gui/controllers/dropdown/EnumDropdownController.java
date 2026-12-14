@@ -49,9 +49,8 @@ public class EnumDropdownController<E extends Enum<E>> extends AbstractDropdownC
 
     @Override
     public boolean isValueValid(String value) {
-        value = value.toLowerCase();
         for (String constant : getAllowedValues()) {
-            if (constant.equals(value)) return true;
+            if (constant.equalsIgnoreCase(value)) return true;
         }
 
         return false;

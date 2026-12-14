@@ -20,7 +20,7 @@ public class DropdownStringController extends AbstractDropdownController<String>
 
 	@Override
 	public void setFromString(String value) {
-		option().requestSet(getValidValue(value));
+		option().requestSet(isValueValid(value) ? value : getValidValue(value));
 	}
 
 	/**
