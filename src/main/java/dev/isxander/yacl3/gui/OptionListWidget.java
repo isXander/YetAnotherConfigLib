@@ -164,6 +164,10 @@ public class OptionListWidget extends YACLSelectionList<OptionListWidget.Entry> 
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean bl) {
+        // A release can be delivered to another screen, leaving the old entry dragging.
+        if (updateScrolling(event))
+            setDragging(false);
+
         for (Entry child : children()) {
             if (child != getEntryAtPosition(event.x(), event.y()) && child instanceof OptionEntry optionEntry)
                 optionEntry.widget.unfocus();
