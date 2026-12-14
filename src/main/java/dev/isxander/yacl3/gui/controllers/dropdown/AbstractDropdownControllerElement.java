@@ -22,6 +22,7 @@ public abstract class AbstractDropdownControllerElement<T, U> extends StringCont
 	protected DropdownWidget<T> dropdownWidget;
 
 	protected boolean dropdownVisible = false;
+	private boolean keyboardSelection = false;
 
 	// Stores a cached list of matching values
 	protected List<U> matchingValues = null;
@@ -81,10 +82,12 @@ public abstract class AbstractDropdownControllerElement<T, U> extends StringCont
             switch (event.key()) {
                 case InputConstants.KEY_DOWN -> {
                     dropdownWidget.selectNextEntry();
+                    keyboardSelection = true;
                     return true;
                 }
                 case InputConstants.KEY_UP -> {
                     dropdownWidget.selectPreviousEntry();
+                    keyboardSelection = true;
                     return true;
                 }
                 case InputConstants.KEY_TAB -> {
@@ -93,6 +96,14 @@ public abstract class AbstractDropdownControllerElement<T, U> extends StringCont
                     } else {
                         dropdownWidget.selectNextEntry();
                     }
+                    keyboardSelection = true;
+                    return true;
+                }
+                case InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER -> {
+                    if (keyboardSelection && dropdownWidget.selectedIndex() >= 0 && dropdownWidget.selectedIndex() < matchingValues.size()) {
+                        selectMatchingValue(dropdownWidget.selectedIndex());
+                    }
+                    unfocus();
                     return true;
                 }
             }
@@ -131,6 +142,8 @@ public abstract class AbstractDropdownControllerElement<T, U> extends StringCont
 		boolean success = super.modifyInput(builder);
 		if (success) {
 			this.matchingValues = this.computeMatchingValues();
+			keyboardSelection = false;
+			if (dropdownWidget != null) dropdownWidget.resetForMatchingValues();
 		}
 		return success;
 	}
@@ -181,12 +194,19 @@ public abstract class AbstractDropdownControllerElement<T, U> extends StringCont
 			dropdownWidget.setDimension(dropdownWidget.getDimension().withY(this.getDimension().y()));
 			// checks if the popup is being partially rendered offscreen
 			if (this.getDimension().y() < screen.tabArea.top() || this.getDimension().yLimit() > screen.tabArea.bottom()) {
-				removeDropdownWidget();
+				unfocus();
 			}
 		}
 	}
 
 	public abstract String getString(U object);
+
+	void selectMatchingValue(int index) {
+		inputField = getString(matchingValues.get(index));
+		caretPos = getDefaultCaretPos();
+		selectionLength = 0;
+		matchingValues = computeMatchingValues();
+	}
 
 	public Component shortenString(String value) {
 		return Component.literal(GuiUtils.shortenString(value, textRenderer, getDimension().width() - 20, "..."));
@@ -201,7 +221,9 @@ public abstract class AbstractDropdownControllerElement<T, U> extends StringCont
 	}
 
 	public void createDropdownWidget() {
+		if (matchingValues == null) matchingValues = computeMatchingValues();
 		dropdownVisible = true;
+		keyboardSelection = false;
 		dropdownWidget = new DropdownWidget<>(dropdownController, screen, getDimension(), this);
 		screen.addPopupControllerWidget(dropdownWidget);
 	}
@@ -216,8 +238,8 @@ public abstract class AbstractDropdownControllerElement<T, U> extends StringCont
 
 	public void removeDropdownWidget() {
 		ensureValidValue();
-		screen.clearPopupControllerWidget();
 		this.dropdownVisible = false;
 		this.dropdownWidget = null;
+		screen.clearPopupControllerWidget();
 	}
 }
