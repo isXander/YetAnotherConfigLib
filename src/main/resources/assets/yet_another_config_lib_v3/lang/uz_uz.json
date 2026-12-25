@@ -1,0 +1,34 @@
+{
+  "yacl.control.boolean.true": "Rost",
+  "yacl.control.boolean.false": "Yolğon",
+
+  "yacl.control.action.execute": "BAJARIŞ",
+
+  "yacl.control.color.color_picker_title": "Rang tanlagiç",
+  "yacl.control.dropdown.dropdown_widget_title": "Oçiladigan tanlov menyusi",
+
+  "yacl.control.text.blank": "<böş>",
+
+  "yacl.gui.save": "Özgarişlarni saqlaş",
+  "yacl.gui.save.tooltip": "Kiritilgan özgarişlarni saqlab qoladi.",
+  "yacl.gui.finished.tooltip": "Menyuni yopiş.",
+  "yacl.gui.cancel.tooltip": "Özgarişlarni ortga qaytariş va sozlamalarni yopiş.",
+  "yacl.gui.reset.tooltip": "Barça sozlamalarni birlamçi holatiga qaytaradi. (Buni bekor qiliş mumkin!)",
+  "yacl.gui.undo": "Bekor qiliş",
+  "yacl.gui.undo.tooltip": "Barça sozlamalarni tahrirlaşdan oldingi holatiga qaytaradi.",
+  "yacl.gui.fail_apply": "Qöllab bölmadi",
+  "yacl.gui.fail_apply.tooltip": "Xatolik yuz berdi va özgarişlarni qöllab bölmadi.",
+  "yacl.gui.save_before_exit": "Çiqişdan oldin saqlang!",
+  "yacl.gui.save_before_exit.tooltip": "Sozlamalardan çiqiş uçun saqlang yoki bekor qiling.",
+
+  "yacl.list.move_up": "Tepaga köçiriş",
+  "yacl.list.move_down": "Pastga köçiriş",
+  "yacl.list.remove": "Olib taşlaş",
+  "yacl.list.add_top": "Yangi element",
+  "yacl.list.empty": "Röyxat böş",
+
+  "yacl.restart.title": "Sozlamalarni qöllaş uçun qayta işga tuşiriş kerak!",
+  "yacl.restart.message": "Bir yoki bir neçta sozlamalarni qöllaş uçun öyinni qayta işga tuşiriş kerak.",
+  "yacl.restart.yes": "Minecraft'ni yopiş",
+  "yacl.restart.no": "E'tiborsiz qoldiriş"
+}
